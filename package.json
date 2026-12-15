@@ -1,0 +1,20 @@
+{
+  "name": "claude-hud",
+  "version": "0.1.0",
+  "description": "Structured 3-line Claude Code status line HUD: context window, token flow and subscription quotas",
+  "main": "src/render.js",
+  "bin": {
+    "claude-hud": "bin/hud.js"
+  },
+  "scripts": {
+    "start": "node bin/hud.js",
+    "test": "node --test tests/*.test.js",
+    "install:hud": "node scripts/install.js",
+    "uninstall:hud": "node scripts/install.js --uninstall"
+  },
+  "keywords": ["claude-code", "statusline", "hud", "cli"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

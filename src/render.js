@@ -22,8 +22,8 @@ const {
 const FRAME = 9;
 
 const LAYOUTS = Object.freeze({
-  wide: { widths: [37, 38, 34], bar: 8, compactCtx: false },
-  medium: { widths: [35, 32, 28], bar: 6, compactCtx: false },
+  wide: { widths: [38, 38, 34], bar: 8, compactCtx: false },
+  medium: { widths: [36, 32, 28], bar: 6, compactCtx: false },
   narrow: { widths: [20, 25, 25], bar: 4, compactCtx: true },
 });
 
@@ -79,7 +79,7 @@ function contextSegment(ctx, layout) {
   if (layout.compactCtx) {
     return `${C.cyan}Ctx:${C.reset} ${`${ctx.percent.toFixed(1)}%`.padStart(6)} ${bar}`;
   }
-  const used = formatTokens(ctx.used).padStart(5);
+  const used = formatTokens(ctx.used).padStart(6);
   const limit = formatTokens(ctx.limit).padStart(6);
   const pct = `${ctx.percent.toFixed(1)}%`.padStart(6);
   return `${C.cyan}Ctx:${C.reset} ${used}/${limit} (${pct}) ${bar}`;

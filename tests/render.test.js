@@ -133,3 +133,27 @@ test('narrow terminals use a compact layout without exceeding the width', () => 
   const lines = render(payload, { ...opts, columns: 80 }).split('\n').map(stripAnsi);
   for (const l of lines) assert.ok(cells(l) <= 80, `line too wide: ${cells(l)}`);
 });
+
+// Regression: real sessions report 1M windows and >100k used tokens ("207.5k"),
+// which overflowed the first column of line 3 and shifted its dividers.
+test('dividers stay aligned for large token counts in every layout', () => {
+  const cases = [
+    { used: 207_261, limit: 1_000_000, pct: 52 },
+    { used: 999_900, limit: 1_000_000, pct: 100 },
+    { used: 0, limit: 200_000, pct: 0 },
+    { used: 45_200, limit: 200_000, pct: 22.6 },
+  ];
+  for (const columns of [214, 120, 106, 80]) {
+    for (const c of cases) {
+      const data = structuredClone(payload);
+      data.context_window.context_window_size = c.limit;
+      data.context_window.used_percentage = c.pct;
+      data.context_window.current_usage = { input_tokens: c.used, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
+      data.rate_limits.five_hour = { used_percentage: 100, resets_at: NOW / 1000 + 23 * 3600 + 59 * 60 };
+      const lines = render(data, { ...opts, columns }).split('\n').map(stripAnsi);
+      const [a, b, d] = lines.map(dividerOffsets);
+      assert.deepStrictEqual(a, d, `line 1 vs 3 at ${columns} cols, used=${c.used}`);
+      assert.ok(b.includes(a[0]) && b.includes(a[1]), `line 2 at ${columns} cols, used=${c.used}`);
+    }
+  }
+});
